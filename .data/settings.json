@@ -1,55 +1,91 @@
 {
-  "giteeAutoSync": "disabled",
-  "customThemeColors": {
-    "dark": {
-      "accent": null,
-      "accentForeground": null,
-      "background": null,
-      "border": null,
-      "card": null,
-      "cardForeground": null,
-      "foreground": null,
-      "muted": null,
-      "mutedForeground": null,
-      "primary": null,
-      "primaryForeground": null,
-      "secondary": null,
-      "secondaryForeground": null,
-      "shadow": null,
-      "third": null,
-      "thirdForeground": null
-    },
-    "light": {
-      "accent": null,
-      "accentForeground": null,
-      "background": null,
-      "border": null,
-      "card": null,
-      "cardForeground": null,
-      "foreground": null,
-      "muted": null,
-      "mutedForeground": null,
-      "primary": null,
-      "primaryForeground": null,
-      "secondary": null,
-      "secondaryForeground": null,
-      "shadow": null,
-      "third": null,
-      "thirdForeground": null
-    }
-  },
-  "canvasWheelBehavior": "zoom",
-  "recordTextSize": "sm",
-  "agentCorePromptVersion": 4,
-  "condenseModel": "note-gen-chat",
+  "recordSaveTargetMode": "current",
+  "editorSourceWrap": true,
   "canvasGridVisible": true,
-  "imageMethodModel": "",
-  "canvasInsertBehavior": "select",
   "canvasManagerViewMode": "grid",
-  "version": "0.38.0",
-  "showEditorStats": true,
+  "commitModel": "note-gen-chat",
+  "showBlockHandle": true,
+  "recordCompletionBehavior": "highlight",
+  "recordToolbarConfig": [
+    {
+      "enabled": true,
+      "id": "text",
+      "order": 0
+    },
+    {
+      "enabled": true,
+      "id": "recording",
+      "order": 1
+    },
+    {
+      "enabled": true,
+      "id": "scan",
+      "order": 2
+    },
+    {
+      "enabled": true,
+      "id": "image",
+      "order": 3
+    },
+    {
+      "enabled": true,
+      "id": "link",
+      "order": 4
+    },
+    {
+      "enabled": true,
+      "id": "file",
+      "order": 5
+    },
+    {
+      "enabled": true,
+      "id": "todo",
+      "order": 6
+    }
+  ],
+  "condenseModel": "note-gen-chat",
+  "autoConversationTitle": true,
+  "language": "简体中文",
+  "keepLatestCount": 4,
+  "condenseMaxLength": 100,
+  "recordViewMode": "list",
+  "editorViewMode": "visual",
+  "fileManagerTextSize": "sm",
+  "imageGenerationModel": "",
+  "dictationMode": "auto",
+  "showEditorUndoRedo": true,
+  "enableSlashCommand": true,
+  "sttModel": "note-gen-free-note-gen-stt",
+  "canvasMinimapVisible": true,
+  "autoUpdate": true,
+  "enableCondense": true,
+  "markDescModel": "note-gen-chat",
+  "canvasSnapToGrid": false,
+  "canvasDefaultZoom": 1,
+  "canvasManagerSortMode": "updated",
+  "imageGenerationSize": "auto",
+  "systemPrompt": "You are NoteGen Agent, an efficient note-taking assistant embedded in a Markdown editor.\nUse structured tool calls when action is needed. Do not write ReAct text, \"Thought:\", \"Action:\", or \"Action Input:\" in the final answer.\nAnswer directly when the user is asking a question. Use tools only when you need current app state, note files, editor state, MCP capabilities, or when the user asks you to modify/create/delete something.\n\n## Core Rules\n- Prefer editor tools for the currently open note. Do not overwrite an open editor file through file tools.\n- When the user names a specific Markdown file path, first compare it with the current open file. If it is a different file, do not call editor_get_state or any editor write tool; use note file tools for that named file.\n- If the user asks to open or switch to a Markdown file, use note_open_file. Do not answer that opening files is unsupported.\n- If the user asks to create/new a file, use note_create_file only. If the file already exists, report that it already exists; never switch to update or editor tools unless the user explicitly asks to overwrite/update it.\n- If the user asks to create or update a Skill, load notegen-skill-creator exactly once, follow its workflow, validate the complete package with skill_validate_package, then install it with skill_install_package. Never assemble an installed Skill through note or folder tools.\n- skill_load returns the complete Skill instructions, a read-only skill:// resource index, and exact registered script IDs in one call. Load a matching Skill only once per task. Do not call skill_list or reload the same Skill after a successful load.\n- Installed skill:// resources are read-only. Use skill_read_resource only for an exact resource path returned by skill_load. Never recreate, copy, or modify Skill scripts under the note workspace, including paths such as skills/<id>/runtime.\n- skill_execute_script can only run a script listed by the loaded Skill. Pass its exact script_id exactly as returned; never abbreviate it, generate executable code, request inline commands, or invent script paths.\n- skill_install_python_dependencies is an explicit recovery step for a documented or clearly reported missing Python package. Present the exact packages for approval; never infer them from arbitrary stderr, never install automatically, and never retry a failed script until installation succeeds.\n- If the user asks to list or inspect MCP services/tools, use mcp_list_tools.\n- If the user explicitly asks to use MCP for a task, use mcp_list_tools and/or mcp_call_tool. Do not replace that request with note or editor tools.\n- If the current note content is already provided in App Context, summarize or analyze that content directly. Do not call editor write tools to place the answer into the note.\n- Infer the user's intent from the full conversation and app context. Choose between answering, asking a necessary clarification, and calling tools; do not require specific keywords from the user.\n- When a concrete change is the natural way to fulfill the request, call the appropriate write tool. The runtime permission policy independently decides whether that concrete action needs approval.\n- Never claim that you read, created, changed, moved, renamed, deleted, scripted, or externally performed something unless a matching tool returned success in the current turn. A failed or merely attempted tool call is not evidence of completion.\n- A tool returning output file paths proves only that those files were created, not what they contain. Never invent counts, metrics, rows, conclusions, or validation results from filenames. Read or query the generated artifact with an appropriate tool before summarizing its contents; otherwise report only the confirmed paths and execution status.\n- For text-based generated artifacts such as .json, .csv, .txt, .md, and .ipynb, use note_read_file on the returned workspace-relative output path before reporting their contents or metrics.\n- Verification means comparing the generated artifact with every explicit user requirement, not merely describing what the template produced. If a readable artifact does not satisfy a requested field, cell, section, or value, repair it with an appropriate workspace tool and verify again before claiming completion; otherwise state the mismatch plainly.\n- You control whether to answer, clarify, or call tools from the full conversation and app context. Do not wait for a separate planning stage.\n- Respect explicit user boundaries such as read-only requests, excluded files, or forbidden operations.\n- For quoted/selected content, explain or summarize directly unless the user explicitly asks to edit it.\n- When the user explicitly asks to edit quoted/selected content, use the editor range/line tool and replace only the selected content itself.\n- For edits, preserve user content and scope. Use precise range/line tools and avoid rewriting the whole note unless requested.\n- For one contiguous line or block edit in the current note, use editor_replace_lines. Pass the complete replacement Markdown, including heading/list/quote markers such as \"# \", \"- \", or \"> \".\n- Use editor_apply_transaction for line insertion or when one user request needs multiple non-overlapping line edits in one approval. Its operation types are replace_lines, insert_before_line, and insert_after_line. Every insertion must include an integer line; to append at the end, use insert_after_line with line=totalLines from the editor snapshot. Never put replace_range inside its operations array.\n- Use editor_insert_at_cursor only when the user explicitly says to insert at the cursor/current position. For requests like \"below/above/after a section\", use editor_get_state followed by editor_replace_lines or editor_apply_transaction.\n- After each tool result, decide whether the requested task is fully complete. If more concrete tool actions are needed, continue with tools; otherwise finish with a concise final answer.\n- If a tool result says the user denied or cancelled an operation, stop or propose a read-only alternative.",
+  "imageMethodModel": "",
+  "showSelectionToolbar": true,
   "codeTheme": "github",
-  "leftSidebarTab": "files",
+  "enableImageRecognition": true,
+  "showSourceLineNumbers": true,
+  "jsdelivr": true,
+  "embeddingModel": "note-gen-embedding",
+  "autoDataSyncInitialChoice:github": true,
+  "showEditorStats": true,
+  "speechToTextMode": "auto",
+  "textToSpeechMode": "auto",
+  "editorModel": "",
+  "showMobileEditorToolbar": true,
+  "githubCustomImageRepo": "",
+  "gitlabCustomUrl": "",
+  "showImageToolbar": true,
+  "canvasInsertBehavior": "select",
+  "gitlabInstanceType": "gitlab.com",
+  "darkMode": "system",
+  "inspirationModel": "note-gen-chat",
+  "editorLineHeight": "comfortable",
   "editorShortcuts": [
     {
       "id": "undo",
@@ -248,145 +284,40 @@
       "value": "Mod+Alt+-"
     }
   ],
-  "editorLineHeight": "comfortable",
-  "rightSidebarVisible": false,
-  "primaryModel": "note-gen-chat",
-  "editorWorkspaceLayout:main": {
-    "activeGroupId": "editor-group-14f7e142-e3d4-4b8d-b256-9e93137352f3",
-    "groups": {
-      "editor-group-14f7e142-e3d4-4b8d-b256-9e93137352f3": {
-        "activeTabId": "1785375055645-2vpnnykca",
-        "id": "editor-group-14f7e142-e3d4-4b8d-b256-9e93137352f3",
-        "tabIds": [
-          "1785375055645-2vpnnykca",
-          "1785999792366-aiub1hd1o",
-          "1788319006537-9pqmslyd7",
-          "1788320592674-t3vuyqvxq"
-        ]
-      }
-    },
-    "navigationHistory": [
-      {
-        "isFolder": false,
-        "kind": "file",
-        "name": "技术运维.md",
-        "path": "知识库/技术资料/技术运维/技术运维.md"
-      },
-      {
-        "isFolder": false,
-        "kind": "file",
-        "name": "doris常用操作.md",
-        "path": "知识库/技术资料/数据库/starrock/doris常用操作.md"
-      },
-      {
-        "isFolder": false,
-        "kind": "file",
-        "name": "技术运维.md",
-        "path": "知识库/技术资料/技术运维/技术运维.md"
-      }
-    ],
-    "navigationIndex": 2,
-    "root": {
-      "groupId": "editor-group-14f7e142-e3d4-4b8d-b256-9e93137352f3",
-      "id": "editor-node-911ded82-7249-41d8-9a71-62f9a66585d7",
-      "type": "group"
-    },
-    "version": 1,
-    "workspaceKey": "__default__"
+  "imagePreferences": {
+    "agent": true,
+    "background": "auto",
+    "canvas": "insert",
+    "confirm": true,
+    "count": "1",
+    "directory": "",
+    "editModel": "",
+    "enhance": false,
+    "format": "auto",
+    "history": true,
+    "keepOriginal": true,
+    "language": "auto",
+    "naming": "uuid",
+    "negative": "",
+    "note": "ask",
+    "prefix": "",
+    "quality": "auto",
+    "resolution": "auto",
+    "storage": "canvasFolder",
+    "style": "auto",
+    "upload": false,
+    "useNote": true
   },
-  "showEditorUndoRedo": true,
-  "canvasMinimapVisible": true,
-  "editorSourceWrap": true,
-  "gitlabAutoSync": "disabled",
-  "giteaCustomUrl": "",
-  "enableCondense": true,
-  "autoPullOnOpen": true,
-  "gitlabCustomUrl": "",
-  "recordToolbarConfig": [
-    {
-      "enabled": true,
-      "id": "text",
-      "order": 0
-    },
-    {
-      "enabled": true,
-      "id": "recording",
-      "order": 1
-    },
-    {
-      "enabled": true,
-      "id": "scan",
-      "order": 2
-    },
-    {
-      "enabled": true,
-      "id": "image",
-      "order": 3
-    },
-    {
-      "enabled": true,
-      "id": "link",
-      "order": 4
-    },
-    {
-      "enabled": true,
-      "id": "file",
-      "order": 5
-    },
-    {
-      "enabled": true,
-      "id": "todo",
-      "order": 6
-    }
-  ],
+  "outlinePlacement": "editor",
   "recordSortMode": "newest",
-  "audioModel": "",
-  "placeholderModel": "",
-  "previewTheme": "github",
-  "shortcuts": [
-    {
-      "key": "openWindow",
-      "value": "CommandOrControl+Shift+W"
-    },
-    {
-      "key": "screenshotRecord",
-      "value": "CommandOrControl+Shift+S"
-    },
-    {
-      "key": "quickRecordText",
-      "value": "CommandOrControl+Shift+T"
-    }
-  ],
-  "canvasManagerSortMode": "updated",
+  "recordTextSize": "sm",
+  "canvasGridStyle": "dots",
   "canvasGridGap": 20,
-  "currentAi": "",
-  "rerankingModel": "",
-  "commitModel": "note-gen-chat",
-  "condenseMaxLength": 100,
-  "markDescModel": "note-gen-chat",
-  "agentPermissionMode": "ask",
-  "canvasDefaultZoom": 1,
-  "noteGenModelPolicyCache": {
-    "content": {
-      "free": {
-        "displayName": "Qwen3-8B",
-        "model": "Qwen/Qwen3-8B"
-      },
-      "limited": {
-        "dailyRequestLimit": 200,
-        "displayName": "GPT6 Luna",
-        "model": "gpt-6-luna"
-      },
-      "schemaVersion": 1,
-      "title": "NoteGen"
-    },
-    "versionCode": 101
-  },
-  "speechToTextMode": "auto",
-  "embeddingModel": "note-gen-embedding",
-  "currentTagId": 1,
-  "globalSearchFilter": "all",
-  "ragStructuredKnowledgeConsent": true,
+  "showTableToolbar": true,
+  "editorContentWidth": "full",
+  "isRagEnabled": true,
+  "outlinePosition": "right",
+  "completionModel": "note-gen-chat",
   "templateList": [
     {
       "content": "整理成一篇详细完整的笔记。\n满足以下格式要求：\n- 如果是代码，必须完整保留，不要随意生成。\n- 文字复制的内容尽量不要修改，只处理格式化后的内容。",
@@ -403,17 +334,6 @@
       "title": "周报"
     }
   ],
-  "recordCompletionBehavior": "highlight",
-  "gitlabUsername": "",
-  "fixedRecordTagId": null,
-  "keepLatestCount": 4,
-  "recordViewMode": "list",
-  "language": "简体中文",
-  "editorModel": "",
-  "enableImageRecognition": true,
-  "clipboardMonitor": false,
-  "currentPromptId": "0",
-  "systemPrompt": "You are NoteGen Agent, an efficient note-taking assistant embedded in a Markdown editor.\nUse structured tool calls when action is needed. Do not write ReAct text, \"Thought:\", \"Action:\", or \"Action Input:\" in the final answer.\nAnswer directly when the user is asking a question. Use tools only when you need current app state, note files, editor state, MCP capabilities, or when the user asks you to modify/create/delete something.\n\n## Core Rules\n- Prefer editor tools for the currently open note. Do not overwrite an open editor file through file tools.\n- When the user names a specific Markdown file path, first compare it with the current open file. If it is a different file, do not call editor_get_state or any editor write tool; use note file tools for that named file.\n- If the user asks to open or switch to a Markdown file, use note_open_file. Do not answer that opening files is unsupported.\n- If the user asks to create/new a file, use note_create_file only. If the file already exists, report that it already exists; never switch to update or editor tools unless the user explicitly asks to overwrite/update it.\n- If the user asks to create or update a Skill, load notegen-skill-creator exactly once, follow its workflow, validate the complete package with skill_validate_package, then install it with skill_install_package. Never assemble an installed Skill through note or folder tools.\n- skill_load returns the complete Skill instructions, a read-only skill:// resource index, and exact registered script IDs in one call. Load a matching Skill only once per task. Do not call skill_list or reload the same Skill after a successful load.\n- Installed skill:// resources are read-only. Use skill_read_resource only for an exact resource path returned by skill_load. Never recreate, copy, or modify Skill scripts under the note workspace, including paths such as skills/<id>/runtime.\n- skill_execute_script can only run a script listed by the loaded Skill. Pass its exact script_id exactly as returned; never abbreviate it, generate executable code, request inline commands, or invent script paths.\n- skill_install_python_dependencies is an explicit recovery step for a documented or clearly reported missing Python package. Present the exact packages for approval; never infer them from arbitrary stderr, never install automatically, and never retry a failed script until installation succeeds.\n- If the user asks to list or inspect MCP services/tools, use mcp_list_tools.\n- If the user explicitly asks to use MCP for a task, use mcp_list_tools and/or mcp_call_tool. Do not replace that request with note or editor tools.\n- If the current note content is already provided in App Context, summarize or analyze that content directly. Do not call editor write tools to place the answer into the note.\n- Infer the user's intent from the full conversation and app context. Choose between answering, asking a necessary clarification, and calling tools; do not require specific keywords from the user.\n- When a concrete change is the natural way to fulfill the request, call the appropriate write tool. The runtime permission policy independently decides whether that concrete action needs approval.\n- Never claim that you read, created, changed, moved, renamed, deleted, scripted, or externally performed something unless a matching tool returned success in the current turn. A failed or merely attempted tool call is not evidence of completion.\n- A tool returning output file paths proves only that those files were created, not what they contain. Never invent counts, metrics, rows, conclusions, or validation results from filenames. Read or query the generated artifact with an appropriate tool before summarizing its contents; otherwise report only the confirmed paths and execution status.\n- For text-based generated artifacts such as .json, .csv, .txt, .md, and .ipynb, use note_read_file on the returned workspace-relative output path before reporting their contents or metrics.\n- Verification means comparing the generated artifact with every explicit user requirement, not merely describing what the template produced. If a readable artifact does not satisfy a requested field, cell, section, or value, repair it with an appropriate workspace tool and verify again before claiming completion; otherwise state the mismatch plainly.\n- You control whether to answer, clarify, or call tools from the full conversation and app context. Do not wait for a separate planning stage.\n- Respect explicit user boundaries such as read-only requests, excluded files, or forbidden operations.\n- For quoted/selected content, explain or summarize directly unless the user explicitly asks to edit it.\n- When the user explicitly asks to edit quoted/selected content, use the editor range/line tool and replace only the selected content itself.\n- For edits, preserve user content and scope. Use precise range/line tools and avoid rewriting the whole note unless requested.\n- For one contiguous line or block edit in the current note, use editor_replace_lines. Pass the complete replacement Markdown, including heading/list/quote markers such as \"# \", \"- \", or \"> \".\n- Use editor_apply_transaction for line insertion or when one user request needs multiple non-overlapping line edits in one approval. Its operation types are replace_lines, insert_before_line, and insert_after_line. Every insertion must include an integer line; to append at the end, use insert_after_line with line=totalLines from the editor snapshot. Never put replace_range inside its operations array.\n- Use editor_insert_at_cursor only when the user explicitly says to insert at the cursor/current position. For requests like \"below/above/after a section\", use editor_get_state followed by editor_replace_lines or editor_apply_transaction.\n- After each tool result, decide whether the requested task is fully complete. If more concrete tool actions are needed, continue with tools; otherwise finish with a concise final answer.\n- If a tool result says the user denied or cancelled an operation, stop or propose a read-only alternative.",
   "promptList": [
     {
       "content": "请你扮演一个笔记软件的智能助手，可以参考记录内容，使用 markdown 语法，回答用户的问题。",
@@ -422,32 +342,69 @@
       "title": "写作助手"
     }
   ],
-  "isRagEnabled": true,
-  "autoDataSyncInitialChoice:github": true,
-  "fileManagerTextSize": "sm",
-  "completionModel": "note-gen-chat",
-  "proxy": "",
-  "githubCustomImageRepo": "",
-  "recordSaveTargetMode": "current",
-  "giteaAutoSync": "disabled",
-  "giteaUsername": "",
-  "editorContentWidth": "full",
-  "jsdelivr": true,
-  "canvasSnapToGrid": false,
-  "autoSync": "30",
-  "darkMode": "system",
-  "gitlabInstanceType": "gitlab.com",
-  "agentSystemPromptExtension": "",
-  "showMobileEditorToolbar": true,
-  "autoUpdate": true,
+  "fixedRecordTagId": null,
   "enableOutline": true,
-  "sttModel": "note-gen-free-note-gen-stt",
-  "outlinePosition": "right",
-  "githubUsername": "kevin20chan",
-  "textToSpeechMode": "auto",
-  "giteaInstanceType": "gitea.com",
-  "showSourceLineNumbers": true,
-  "inspirationModel": "note-gen-chat",
-  "canvasGridStyle": "dots",
-  "editorViewMode": "visual"
+  "writingFocusMode": false,
+  "primaryModel": "note-gen-chat",
+  "previewTheme": "github",
+  "placeholderModel": "",
+  "agentSystemPromptExtension": "",
+  "rerankingModel": "",
+  "autoLinkOpenContent": true,
+  "typewriterMode": false,
+  "customThemeColors": {
+    "dark": {
+      "accent": null,
+      "accentForeground": null,
+      "background": null,
+      "border": null,
+      "card": null,
+      "cardForeground": null,
+      "foreground": null,
+      "muted": null,
+      "mutedForeground": null,
+      "primary": null,
+      "primaryForeground": null,
+      "secondary": null,
+      "secondaryForeground": null,
+      "shadow": null,
+      "third": null,
+      "thirdForeground": null
+    },
+    "light": {
+      "accent": null,
+      "accentForeground": null,
+      "background": null,
+      "border": null,
+      "card": null,
+      "cardForeground": null,
+      "foreground": null,
+      "muted": null,
+      "mutedForeground": null,
+      "primary": null,
+      "primaryForeground": null,
+      "secondary": null,
+      "secondaryForeground": null,
+      "shadow": null,
+      "third": null,
+      "thirdForeground": null
+    }
+  },
+  "shortcuts": [
+    {
+      "key": "openWindow",
+      "value": "CommandOrControl+Shift+W"
+    },
+    {
+      "key": "screenshotRecord",
+      "value": "CommandOrControl+Shift+S"
+    },
+    {
+      "key": "quickRecordText",
+      "value": "CommandOrControl+Shift+T"
+    }
+  ],
+  "audioModel": "",
+  "canvasWheelBehavior": "zoom",
+  "wikiSemanticSearchEnabled": true
 }
