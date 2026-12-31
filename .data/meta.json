@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "updatedAt": "2026-10-20T03:13:49.376Z",
-  "updatedAtMs": 1792466029376,
+  "updatedAt": "2026-12-31T06:29:10.194Z",
+  "updatedAtMs": 1798698550194,
   "deviceId": "device_1784883194896_jc7ywc1mc",
   "provider": "github",
   "domains": [
@@ -14,8 +14,8 @@
   ],
   "domainStates": {
     "records": {
-      "updatedAt": "2026-10-20T03:13:49.376Z",
-      "updatedAtMs": 1792466029376,
+      "updatedAt": "2026-12-31T06:29:10.194Z",
+      "updatedAtMs": 1798698550194,
       "deviceId": "device_1784883194896_jc7ywc1mc"
     },
     "settings": {
@@ -46,5 +46,5 @@
     ],
     "meta": ".data/meta.json"
   },
-  "appVersion": "0.38.3"
+  "appVersion": "0.43.0"
 }
